@@ -64,7 +64,8 @@ const uiImports = [
   ],
   exports: [
     AngularImageAndFilePickerComponent,
-    AngularQrCodeDialogComponent
+    AngularQrCodeDialogComponent,
+    AngularViewConnectionDialogComponent
   ]
 })
 export class AngularImageAndFilePickerModule { }

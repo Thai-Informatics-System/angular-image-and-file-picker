@@ -151,6 +151,21 @@ This is the main component that allows users to upload and preview files.
 | `onRemoteUpload` | `AngularRemoteUploadEvent` | Progress of a phone-paired remote upload |
 | `dataSequenceChange` | `any` | Preview order changed via drag and drop |
 
+### 📱 Phone connection dialog
+
+The picker's green link icon opens the **Mobile Connection** dialog (connection details, device status,
+Disconnect). An app that drives the phone itself (through `AngularRemoteUploadService`) can open the same dialog:
+
+```ts
+import { AngularViewConnectionDialogComponent, AngularViewConnectionDialogData } from '@servicemind.tis/angular-image-and-file-picker';
+
+const data: AngularViewConnectionDialogData = { title: 'Mobile Connection' };
+this.dialog.open(AngularViewConnectionDialogComponent, { width: '600px', maxWidth: '90vw', data })
+  .afterClosed().subscribe((result) => { if (result === 'disconnected') { /* phone unlinked */ } });
+```
+
+`AngularImageAndFilePickerModule` must be imported (it declares the dialog). It closes by itself when the phone disconnects.
+
 ---
 
 ## 📤 Example Usage

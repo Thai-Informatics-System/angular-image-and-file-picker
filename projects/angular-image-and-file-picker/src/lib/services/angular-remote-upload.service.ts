@@ -20,7 +20,7 @@ const HEALTH_CHECK_INTERVAL = 30000; // 30 seconds
 /**
  * Mobile connection info stored in localStorage
  */
-interface MobileConnectionInfo {
+export interface MobileConnectionInfo {
   mobileDeviceId: string;
   connectedAt: number;
   lastActivity: number;

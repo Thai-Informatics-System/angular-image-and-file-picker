@@ -1,16 +1,15 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { AngularRemoteUploadService, DevicesOnlineStatus } from '../services/angular-remote-upload.service';
+import { AngularRemoteUploadService, DevicesOnlineStatus, MobileConnectionInfo } from '../services/angular-remote-upload.service';
 import { Subject, takeUntil } from 'rxjs';
 
-// MobileConnectionInfo is internal to the service, so we use any for now
-// or we could export it from the service
-interface MobileConnectionInfo {
-  mobileDeviceId: string;
-  connectedAt: number;
-  lastActivity: number;
-}
-
+/**
+ * Data for the "Mobile Connection" dialog (connection details, device status, Disconnect).
+ *
+ * Open it from an app to let the user see or end the phone link:
+ * `dialog.open(AngularViewConnectionDialogComponent, { width: '600px', maxWidth: '90vw', data: { title: 'Mobile Connection' } })`.
+ * It closes with `'disconnected'` once the phone is unlinked.
+ */
 export interface AngularViewConnectionDialogData {
   title?: string;
 }
