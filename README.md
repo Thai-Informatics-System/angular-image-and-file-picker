@@ -236,9 +236,11 @@ Component auto-detects and handles:
 
 - 📄 PDF
 - 📷 Images (`jpg`, `jpeg`, `png`)
-- 📹 Videos
-- 📊 Excel & CSV
-- 📦 Raw files (opens via download or fallback preview)
+- 📹 Videos (`mp4`, `m4v`, `mov`, `webm`, `ogv`, `ogg`)
+- 📊 Excel (`xls`, `xlsx`)
+- 📦 Other files: download only. The view (eye) button is hidden and clicking the tile does nothing.
+
+Extensions are matched case-insensitively and ignore query strings, so `Clip.MOV?X-Amz-Signature=…` previews as a video.
 
 ---
 

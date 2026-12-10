@@ -13,7 +13,7 @@
                                     </div>
                                 }
                                 <div cdkDrag (cdkDragStarted)="onDragStarted(i)" (cdkDragEnded)="onDragEnded()" (cdkDragMoved)="onDragMoved($event)">
-                                    <div class="image-item {{imageItemClass}}" [class.selected]="config?.selectionMode ? selectedId == file.id : false" [class.angular-curser-pointer]="!config?.hiddenPreview || config?.selectionMode" id="image-item-{{config.selectorId}}-{{i}}" [style.height]="setHeight('image-item-'+config.selectorId+'-'+i)" [style.background-image]="type == 'file'? '' : 'url('+file.s3Url+')'" (click)="onSelectFile(file)" cdkDragHandle>
+                                    <div class="image-item {{imageItemClass}}" [class.selected]="config?.selectionMode ? selectedId == file.id : false" [class.angular-curser-pointer]="(!config?.hiddenPreview && canPreviewFile(file)) || config?.selectionMode" id="image-item-{{config.selectorId}}-{{i}}" [style.height]="setHeight('image-item-'+config.selectorId+'-'+i)" [style.background-image]="type == 'file'? '' : 'url('+file.s3Url+')'" (click)="onSelectFile(file)" cdkDragHandle>
                                         <mat-icon *ngIf="type == 'file'" class="active angular-mat-icon-2x">description</mat-icon>
                                         <span class="material-icons cancel" (click)="type == 'file'? deleteFile($event, {}, i, file) : deleteImage($event, {}, i, file)" *ngIf="(!disabled || showDeleteButtonWhenDisabled) && !config.hiddenDeleteBtn && !file?.loading">highlight_off</span>
                                         <span class="material-icons download" (click)="$event.stopPropagation(); downloadFile(file.s3Url, file.title)" *ngIf="!config.hiddenDownloadBtn && !file?.loading">download_for_offline</span>
@@ -54,7 +54,7 @@
                                         <div class="image-description-text" style="text-align: center; font-weight: bold;">Image {{i + 1}}</div>
                                     </div>
                                 }
-                                <div class="image-item {{imageItemClass}}" [class.selected]="config?.selectionMode ? selectedId == file.id : false" [class.angular-curser-pointer]="!config?.hiddenPreview || config?.selectionMode" id="image-item-{{config.selectorId}}-{{i}}" [style.height]="setHeight('image-item-'+config.selectorId+'-'+i)" [style.background-image]="type == 'file'? '' : 'url('+file.s3Url+')'" (click)="onSelectFile(file)">
+                                <div class="image-item {{imageItemClass}}" [class.selected]="config?.selectionMode ? selectedId == file.id : false" [class.angular-curser-pointer]="(!config?.hiddenPreview && canPreviewFile(file)) || config?.selectionMode" id="image-item-{{config.selectorId}}-{{i}}" [style.height]="setHeight('image-item-'+config.selectorId+'-'+i)" [style.background-image]="type == 'file'? '' : 'url('+file.s3Url+')'" (click)="onSelectFile(file)">
                                     <mat-icon *ngIf="type == 'file'" class="active angular-mat-icon-2x">description</mat-icon>
                                     <span class="material-icons cancel" (click)="type == 'file'? deleteFile($event, {}, i, file) : deleteImage($event, {}, i, file)" *ngIf="(!disabled || showDeleteButtonWhenDisabled) && !config.hiddenDeleteBtn && !file?.loading">highlight_off</span>
                                     <span class="material-icons download" (click)="$event.stopPropagation(); downloadFile(file.s3Url, file.title)" *ngIf="!config.hiddenDownloadBtn && !file?.loading">download_for_offline</span>
@@ -255,7 +255,7 @@
                     @for(file of filesArray; track file.s3Url; let i = $index; let l = $last;){
                         @if(i == 0) {
                             <div>
-                                <div class="compact-image-item" [class.selected]="config?.selectionMode ? selectedId == file.id : false" [class.angular-curser-pointer]="!config?.hiddenPreview || config?.selectionMode" id="image-item-{{config.selectorId}}-{{i}}" [style.height]="setHeight('image-item-'+config.selectorId+'-'+i)" [style.background-image]="type == 'file'? '' : 'url('+file.s3Url+')'" (click)="onSelectFile(file)" [style.background-size]="'contain'">
+                                <div class="compact-image-item" [class.selected]="config?.selectionMode ? selectedId == file.id : false" [class.angular-curser-pointer]="(!config?.hiddenPreview && canPreviewFile(file)) || config?.selectionMode" id="image-item-{{config.selectorId}}-{{i}}" [style.height]="setHeight('image-item-'+config.selectorId+'-'+i)" [style.background-image]="type == 'file'? '' : 'url('+file.s3Url+')'" (click)="onSelectFile(file)" [style.background-size]="'contain'">
                                     <mat-icon *ngIf="type == 'file'" class="active angular-mat-icon">description</mat-icon>
                                     <span class="material-icons cancel" (click)="type == 'file'? deleteFile($event, {}, i, file) : deleteImage($event, {}, i, file)" *ngIf="(!disabled || showDeleteButtonWhenDisabled) && !config.hiddenDeleteBtn && !file?.loading">highlight_off</span>
                                     <span class="material-icons download" (click)="$event.stopPropagation(); downloadFile(file.s3Url, file.title)" *ngIf="!config.hiddenDownloadBtn && !file?.loading">download_for_offline</span>
@@ -330,7 +330,7 @@
                             <button type="button" mat-icon-button aria-label="Download File" class="angular-icon-btn-sm angular-text-download" style="margin: 0px !important;" (click)="$event.stopPropagation(); downloadFile(file.s3Url, file.title)" *ngIf="!config.hiddenDownloadBtn">
                                 <mat-icon>download_for_offline</mat-icon>
                             </button>
-                            <button type="button" mat-icon-button aria-label="View File" class="angular-icon-btn-sm angular-text-view" style="margin: 0px !important;" (click)="openFile(file)" *ngIf="!config.hiddenPreview">
+                            <button type="button" mat-icon-button aria-label="View File" class="angular-icon-btn-sm angular-text-view" style="margin: 0px !important;" (click)="openFile(file)" *ngIf="!config.hiddenPreview && canPreviewFile(file)">
                                 <mat-icon>visibility</mat-icon>
                             </button>
                             <button type="button" mat-icon-button aria-label="Remove File" class="angular-icon-btn-sm angular-text-cancel" style="margin: 0px !important;" (click)="type == 'file'? deleteFile($event, {}, i, file) : deleteImage($event, {}, i, file)" *ngIf="(!disabled || showDeleteButtonWhenDisabled) && !config.hiddenDeleteBtn">

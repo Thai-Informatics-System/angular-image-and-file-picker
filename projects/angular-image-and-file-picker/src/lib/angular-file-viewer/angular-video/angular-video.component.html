@@ -1,4 +1,12 @@
-<video controls autoplay style="min-width: 300px; max-width: 90vw; min-height: 300px; max-height: 90vh;">
-    <source [src]="src" type="video/{{type}}">
-    Your browser does not support the video tag.
-</video>
+<div class="angular-video-wrapper">
+    @if (!playbackFailed) {
+        <video controls autoplay playsinline preload="metadata" class="angular-video">
+            <source [src]="src" [type]="type" (error)="onPlaybackError()">
+            Your browser does not support the video tag.
+        </video>
+    } @else {
+        <div class="angular-video-error">
+            This video can't be played in this browser. Use the download button to save it.
+        </div>
+    }
+</div>

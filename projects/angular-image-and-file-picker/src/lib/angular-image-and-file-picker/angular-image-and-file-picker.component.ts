@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { AngularHelperService } from '../services/angular-helper.service';
 import { downloadFileFromUrl } from '../services/file-download';
+import { getFilePreviewType } from '../services/file-preview';
 import { AngularConfirmationDialogComponent } from '../angular-confirmation-dialog/angular-confirmation-dialog.component';
 import { AngularQrCodeDialogComponent, AngularQrCodeDialogData } from '../angular-qr-code-dialog/angular-qr-code-dialog.component';
 import { AngularViewConnectionDialogComponent } from '../angular-view-connection-dialog/angular-view-connection-dialog.component';
@@ -1185,26 +1186,34 @@ export class AngularImageAndFilePickerComponent implements OnDestroy {
   }
 
   openFile(file: any) {
-    if (!this.config.hiddenPreview) {
+    // Files the viewer cannot show (zip, docx, …) are only downloadable: use the download button.
+    if (!this.config.hiddenPreview && this.canPreviewFile(file)) {
       this.openPreviewDialog(file.s3Url, file.title);
     }
   }
 
+  /** True when the file is an image, PDF, Excel sheet or video that the preview dialogs can show. */
+  canPreviewFile(file: any): boolean {
+    return !!file?.s3Url && getFilePreviewType(file.s3Url, file.title ?? file.name) !== null;
+  }
+
   openPreviewDialog(url: string, title: string): void {
-    if (url.indexOf('.jpg') != -1 || url.indexOf('.jpeg') != -1 || url.indexOf('.png') != -1) {
-      this.openImagePreviewDialog(url);
-    }
-    else if (url.indexOf('.pdf') != -1) {
-      this.openFileViewer(url, 'pdf');
-    }
-    // else if(url.indexOf('.csv') != -1){
-    //   this.openFileViewer(url, 'csv');
-    // }
-    else if (url.indexOf('.xlxs') != -1 || url.indexOf('.xlx') != -1 || url.indexOf('.xls') != -1) {
-      this.openFileViewer(url, 'excel');
-    }
-    else {
-      this.downloadFile(url, title);
+    switch (getFilePreviewType(url, title)) {
+      case 'image':
+        this.openImagePreviewDialog(url);
+        break;
+      case 'pdf':
+        this.openFileViewer(url, 'pdf');
+        break;
+      case 'excel':
+        this.openFileViewer(url, 'excel');
+        break;
+      case 'video':
+        this.openFileViewer(url, 'video');
+        break;
+      default:
+        // Kept for callers that open the preview directly: a file that cannot be shown is downloaded.
+        this.downloadFile(url, title);
     }
   }
 
